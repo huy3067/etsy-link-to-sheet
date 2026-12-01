@@ -64,9 +64,14 @@ async function pushToSheet({ link, note, force }) {
   }
 }
 
-chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
-  if (msg && msg.type === 'push') {
-    pushToSheet(msg).then(sendResponse);
-    return true; // trả lời bất đồng bộ
-  }
+// Hộp thoại đã đóng ngay; push chạy nền rồi báo kết quả bằng toast trên tab.
+chrome.runtime.onMessage.addListener((msg, sender) => {
+  if (!msg || msg.type !== 'push') return;
+  const tabId = sender.tab && sender.tab.id;
+  pushToSheet(msg).then((result) => {
+    if (tabId == null) return;
+    chrome.tabs
+      .sendMessage(tabId, { type: 'push-result', result, link: msg.link, note: msg.note })
+      .catch(() => {}); // tab đã đóng / chuyển trang thì bỏ qua
+  });
 });

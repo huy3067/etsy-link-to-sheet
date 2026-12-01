@@ -4,7 +4,7 @@ Chuột phải vào một listing trên Etsy → **Push lên Sheet** → hộp t
 - **Cột 2**: link listing (tự điền, đã bỏ `?ref=...`)
 - **Cột 4**: bạn tự gõ ghi chú (vd `bbt + s25`). Các ghi chú dùng gần đây hiện thành nút bấm nhanh.
 
-Bấm **Push** (hoặc Enter) → link được ghi vào **dòng trống đầu tiên của Cột 2** trong Sheet, ghi chú vào Cột 4. Nếu listing đã có trong Sheet, extension báo dòng trùng và hỏi lại.
+Bấm **Push** (hoặc Enter) → hộp thoại đóng ngay, việc ghi chạy nền. Link được ghi vào **dòng trống đầu tiên của Cột 2** trong Sheet, ghi chú vào Cột 4. Kết quả hiện ở thông báo nhỏ góc dưới phải. Nếu listing đã có trong Sheet, thông báo báo dòng trùng kèm nút **Vẫn push**.
 
 ## Bước 1 — Cài Apps Script vào Google Sheet
 

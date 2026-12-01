@@ -6,8 +6,64 @@
   const MAX_RECENT = 8;
 
   chrome.runtime.onMessage.addListener((msg) => {
-    if (msg && msg.type === 'open-dialog') openDialog(msg.link);
+    if (!msg) return;
+    if (msg.type === 'open-dialog') openDialog(msg.link);
+    if (msg.type === 'push-result') onPushResult(msg);
   });
+
+  // Gửi yêu cầu push cho background, không chờ kết quả. Trả về false nếu extension đã bị reload.
+  function sendPush(link, note, force) {
+    try {
+      chrome.runtime.sendMessage({ type: 'push', link, note, force }).catch(() => {});
+      return true;
+    } catch (err) {
+      showToast('Extension vừa được cập nhật, hãy tải lại trang (F5).', 'err');
+      return false;
+    }
+  }
+
+  function onPushResult({ result: res, link, note }) {
+    if (res && res.ok) {
+      showToast('Đã thêm vào dòng ' + res.row + ' ✓', 'ok');
+    } else if (res && res.duplicate) {
+      showToast('Listing đã có ở dòng ' + res.row + '.', 'warn', {
+        label: 'Vẫn push',
+        onClick: () => { if (sendPush(link, note, true)) showToast('Đang push lên Sheet…', 'info'); }
+      });
+    } else {
+      showToast((res && res.error) || 'Lỗi không rõ.', 'err');
+    }
+  }
+
+  // Thông báo nhỏ góc dưới phải; toast mới thay toast cũ.
+  let toastTimer = null;
+  function showToast(text, kind, action) {
+    document.getElementById('etsy-push-sheet-toast')?.remove();
+    clearTimeout(toastTimer);
+
+    const host = document.createElement('div');
+    host.id = 'etsy-push-sheet-toast';
+    host.style.cssText = 'position:fixed;right:20px;bottom:20px;z-index:2147483647;';
+    const root = host.attachShadow({ mode: 'open' });
+    const colors = { ok: '#15803d', err: '#b91c1c', warn: '#b45309', info: '#2e6b52' };
+    root.innerHTML = `
+      <style>
+        .t { display: flex; align-items: center; gap: 12px; max-width: 360px; padding: 10px 14px; border-radius: 10px;
+             background: #fff; color: #1f2937; box-shadow: 0 8px 24px rgba(0,0,0,.2);
+             border-left: 4px solid ${colors[kind] || colors.info};
+             font: 14px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+        button { border: 1px solid ${colors.warn}; color: ${colors.warn}; background: #fff; border-radius: 6px;
+                 padding: 4px 10px; font: 600 13px system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
+      </style>
+      <div class="t"><span>${esc(text)}</span>${action ? `<button type="button">${esc(action.label)}</button>` : ''}</div>`;
+    if (action) {
+      root.querySelector('button').addEventListener('click', () => { host.remove(); action.onClick(); });
+    }
+    document.documentElement.appendChild(host);
+
+    // Toast "đang push" giữ tới khi có kết quả; toast có nút giữ lâu hơn.
+    if (kind !== 'info') toastTimer = setTimeout(() => host.remove(), action ? 8000 : 3000);
+  }
 
   function esc(s) {
     return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -68,7 +124,6 @@
 
     const $ = (id) => root.getElementById(id);
     const linkInput = $('link'), noteInput = $('note'), status = $('status'), pushBtn = $('push');
-    let force = false;
 
     const close = () => host.remove();
     const setStatus = (text, cls) => { status.textContent = text; status.className = 'status ' + (cls || ''); };
@@ -82,39 +137,21 @@
       if (e.key === 'Escape') close();
       if (e.key === 'Enter') submit();
     });
-    linkInput.addEventListener('input', () => { force = false; });
     pushBtn.addEventListener('click', submit);
 
-    async function submit() {
-      if (pushBtn.disabled) return;
+    // Đóng hộp thoại ngay, push chạy nền ở background.js, kết quả hiện bằng toast.
+    function submit() {
       const linkVal = linkInput.value.trim();
       const note = noteInput.value.trim();
       if (!linkVal) { setStatus('Thiếu link.', 'err'); return; }
 
-      pushBtn.disabled = true;
-      setStatus('Đang push…');
-      let res;
-      try {
-        res = await chrome.runtime.sendMessage({ type: 'push', link: linkVal, note, force });
-      } catch (err) {
-        res = { ok: false, error: 'Extension vừa được cập nhật, hãy tải lại trang (F5).' };
+      if (note) {
+        const list = [note, ...recentNotes.filter((n) => n !== note)].slice(0, MAX_RECENT);
+        chrome.storage.local.set({ recentNotes: list });
       }
-      pushBtn.disabled = false;
-
-      if (res && res.ok) {
-        setStatus('Đã thêm vào dòng ' + res.row + ' ✓', 'ok');
-        if (note) {
-          const list = [note, ...recentNotes.filter((n) => n !== note)].slice(0, MAX_RECENT);
-          chrome.storage.local.set({ recentNotes: list });
-        }
-        setTimeout(close, 1000);
-      } else if (res && res.duplicate) {
-        force = true;
-        pushBtn.textContent = 'Vẫn push';
-        setStatus('Listing này đã có ở dòng ' + res.row + '. Bấm "Vẫn push" để thêm lần nữa.', 'warn');
-      } else {
-        setStatus((res && res.error) || 'Lỗi không rõ.', 'err');
-      }
+      if (!sendPush(linkVal, note, false)) return;
+      close();
+      showToast('Đang push lên Sheet…', 'info');
     }
 
     noteInput.focus();
