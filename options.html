@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <title>Etsy → Sheet · Cài đặt</title>
+  <style>
+    body { font-family: system-ui, "Segoe UI", Roboto, sans-serif; max-width: 640px; margin: 32px auto; padding: 0 16px; color: #1f2937; }
+    h1 { font-size: 20px; color: #2e6b52; }
+    label { display: block; font-weight: 600; font-size: 13px; margin: 16px 0 6px; }
+    input { width: 100%; padding: 9px 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; box-sizing: border-box; }
+    .row { display: flex; gap: 8px; margin-top: 12px; }
+    button { padding: 8px 16px; border-radius: 8px; border: 1px solid #d1d5db; background: #fff; cursor: pointer; font-size: 14px; }
+    button.primary { background: #2e6b52; border-color: #2e6b52; color: #fff; font-weight: 600; }
+    #status { margin-top: 12px; font-size: 14px; }
+    .ok { color: #15803d; } .err { color: #b91c1c; }
+    p.hint { font-size: 13px; color: #6b7280; }
+  </style>
+</head>
+<body>
+  <h1>Etsy Listing → Sheet</h1>
+  <p class="hint">Dán URL Web App của Apps Script (dạng https://script.google.com/macros/s/…/exec). Xem README.md để biết cách tạo.</p>
+  <label for="url">URL Apps Script</label>
+  <input id="url" placeholder="https://script.google.com/macros/s/XXXX/exec" />
+  <div class="row">
+    <button class="primary" id="save">Lưu</button>
+    <button id="test">Kiểm tra kết nối</button>
+  </div>
+  <div id="status"></div>
+  <script src="options.js"></script>
+</body>
+</html>
