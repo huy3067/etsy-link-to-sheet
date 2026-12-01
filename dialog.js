@@ -22,16 +22,26 @@
     }
   }
 
-  function onPushResult({ result: res, link, note }) {
+  function retryJob(id, force) {
+    try {
+      chrome.runtime.sendMessage({ type: 'retry', id, force }).catch(() => {});
+      showToast('Đang push lên Sheet…', 'info');
+    } catch (err) {
+      showToast('Extension vừa được cập nhật, hãy tải lại trang (F5).', 'err');
+    }
+  }
+
+  function onPushResult({ jobId, result: res }) {
     if (res && res.ok) {
       showToast('Đã thêm vào dòng ' + res.row + ' ✓', 'ok');
     } else if (res && res.duplicate) {
       showToast('Listing đã có ở dòng ' + res.row + '.', 'warn', {
-        label: 'Vẫn push',
-        onClick: () => { if (sendPush(link, note, true)) showToast('Đang push lên Sheet…', 'info'); }
+        label: 'Vẫn push', onClick: () => retryJob(jobId, true)
       });
     } else {
-      showToast((res && res.error) || 'Lỗi không rõ.', 'err');
+      showToast(((res && res.error) || 'Lỗi không rõ.') + ' Xem ở icon extension.', 'err', {
+        label: 'Thử lại', onClick: () => retryJob(jobId, false)
+      });
     }
   }
 

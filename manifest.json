@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Etsy Listing → Sheet",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Chuột phải vào listing Etsy → Push lên Sheet",
   "permissions": ["contextMenus", "scripting", "storage"],
   "host_permissions": [
@@ -13,7 +13,8 @@
     "service_worker": "background.js"
   },
   "action": {
-    "default_title": "Etsy → Sheet (cài đặt)"
+    "default_title": "Etsy → Sheet",
+    "default_popup": "popup.html"
   },
   "options_page": "options.html"
 }

@@ -6,6 +6,15 @@ Chuột phải vào một listing trên Etsy → **Push lên Sheet** → hộp t
 
 Bấm **Push** (hoặc Enter) → hộp thoại đóng ngay, việc ghi chạy nền. Link được ghi vào **dòng trống đầu tiên của Cột 2** trong Sheet, ghi chú vào Cột 4. Kết quả hiện ở thông báo nhỏ góc dưới phải. Nếu listing đã có trong Sheet, thông báo báo dòng trùng kèm nút **Vẫn push**.
 
+### Theo dõi lệnh chạy nền
+
+Số trên icon extension cập nhật realtime:
+- **Số xanh** (vd `2`): số lệnh push đang chạy. Chuyển sang nền đỏ nếu đang có lệnh lỗi.
+- **`!N` đỏ**: không còn lệnh nào chạy, nhưng có N lệnh lỗi.
+- Không có số: mọi lệnh đã xong.
+
+Bấm vào icon để xem danh sách lệnh: link, ghi chú, dòng đã ghi, lỗi nếu có. Lệnh lỗi có nút **Thử lại**, lệnh trùng có nút **Vẫn push**. Lệnh lỗi được giữ lại tới khi bạn thử lại hoặc xoá.
+
 ## Bước 1 — Cài Apps Script vào Google Sheet
 
 1. Mở Google Sheet của bạn → **Tiện ích mở rộng → Apps Script**.
@@ -21,7 +30,7 @@ Bấm **Push** (hoặc Enter) → hộp thoại đóng ngay, việc ghi chạy n
 
 1. Mở `chrome://extensions`, bật **Chế độ dành cho nhà phát triển** (góc trên phải).
 2. Bấm **Tải tiện ích đã giải nén** → chọn thư mục `etsy-link-to-sheet`.
-3. Bấm icon extension trên thanh công cụ → dán URL `/exec` → **Lưu** → **Kiểm tra kết nối**.
+3. Bấm icon extension trên thanh công cụ → **Cài đặt** → dán URL `/exec` → **Lưu** → **Kiểm tra kết nối**.
 
 ## Dùng
 
